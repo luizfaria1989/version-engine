@@ -143,3 +143,10 @@ TEST_F(TerminalUITest, DiffIdenticoAvisa) {
 
     EXPECT_THAT(compararDevolvendo(diff), HasSubstr("Os arquivos são iguais.\n"));
 }
+
+TEST_F(TerminalUITest, CompararComUmCaminhoMostraOUso) {
+    const std::string resultado = rodar("comparar a.txt\n");
+
+    EXPECT_THAT(resultado, HasSubstr("Uso: comparar <a> <b>"));
+    EXPECT_THAT(resultado, Not(HasSubstr("Não foi possível abrir")));
+}
