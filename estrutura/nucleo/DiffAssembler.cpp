@@ -38,6 +38,13 @@ namespace estrutura::nucleo {
             changed.words = words;
             return changed;
         }
+
+        bool hasChangedWord(const std::vector<WordEdit> &words) {
+            return std::any_of(words.begin(), words.end(), [](const WordEdit &word) {
+                return word.kind != EditKind::Kept;
+            });
+        }
+
     } // namespace
 
     DiffAssembler::DiffAssembler(const alinhamento::IAligner &aligner)
@@ -99,7 +106,7 @@ namespace estrutura::nucleo {
                 const std::vector<WordEdit> words = wordEdits(removed[position].beforeText,
                                                               added[position].afterText);
 
-                if (areSimilar(words)) {
+                if (areSimilar(words) && hasChangedWord(words)) {
                     output.push_back(changedLine(removed[position], added[position], words));
                     continue;
                 }
