@@ -51,7 +51,10 @@ namespace estrutura::terminal {
         std::filesystem::path firstPath;
         std::filesystem::path secondPath;
 
-        arguments >> firstPath >> secondPath;
+        if (!(arguments >> firstPath >> secondPath)) {
+            output << "Uso: comparar <a> <b>\n";
+            return;
+        }
 
         const std::optional<std::string> before = readFile(firstPath);
         const std::optional<std::string> after = readFile(secondPath);
