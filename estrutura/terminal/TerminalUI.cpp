@@ -12,6 +12,12 @@
 namespace estrutura::terminal {
     namespace {
         std::optional<std::string> readFile(const std::filesystem::path &path) {
+
+            std::error_code error;
+            if (!std::filesystem::is_regular_file(path, error)) {
+                return std::nullopt;
+            }
+
             std::ifstream file(path);
             if (!file) { return std::nullopt; }
             std::ostringstream content;
