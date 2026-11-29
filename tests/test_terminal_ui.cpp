@@ -150,3 +150,10 @@ TEST_F(TerminalUITest, CompararComUmCaminhoMostraOUso) {
     EXPECT_THAT(resultado, HasSubstr("Uso: comparar <a> <b>"));
     EXPECT_THAT(resultado, Not(HasSubstr("Não foi possível abrir")));
 }
+
+TEST_F(TerminalUITest, CompararComTresCaminhoMostraOUso) {
+    const std::string resultado = rodar("comparar a.txt b.txt c.txt\n");
+
+    EXPECT_THAT(resultado, HasSubstr("Uso: comparar <a> <b>"));
+    EXPECT_THAT(resultado, Not(HasSubstr("Não foi possível abrir")));
+}
