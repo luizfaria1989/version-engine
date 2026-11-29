@@ -25,6 +25,7 @@ namespace estrutura::terminal {
 
         if (diff.isIdentical()) {
             text << "Os arquivos são iguais.\n";
+            return text.str();
         }
 
         for (const nucleo::LineEdit &line: diff.lines) {
