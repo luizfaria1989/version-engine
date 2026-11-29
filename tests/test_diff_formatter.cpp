@@ -73,3 +73,10 @@ TEST(DiffFormatter, PalavraApagadaEAdicionada) {
 
     EXPECT_EQ(DiffFormatter::format(diff), "~ a [-b-] {+c+}\n");
 }
+
+TEST(DiffFormatter, DiffIdenticoAvisa) {
+    TextDiff diff;
+    diff.lines = {linha(EditKind::Kept, "a", "a")};
+
+    EXPECT_EQ(DiffFormatter::format(diff), "Os arquivos são iguais.\n");
+}
