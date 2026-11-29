@@ -157,3 +157,11 @@ TEST_F(TerminalUITest, CompararComTresCaminhoMostraOUso) {
     EXPECT_THAT(resultado, HasSubstr("Uso: comparar <a> <b>"));
     EXPECT_THAT(resultado, Not(HasSubstr("Não foi possível abrir")));
 }
+
+TEST_F(TerminalUITest, PastaNoLugarDeArquivoAvisaEContinua) {
+    const std::string pasta = EXEMPLOS_DIR;
+    const std::string resultado = rodar("comparar " + pasta + " " + pasta + "/rascunho-1.txt\najuda\n");
+
+    EXPECT_THAT(resultado, HasSubstr("Não foi possível abrir o arquivo"));
+    EXPECT_THAT(resultado, HasSubstr("sair"));
+}
