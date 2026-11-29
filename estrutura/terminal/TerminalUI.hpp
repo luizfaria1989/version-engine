@@ -15,8 +15,6 @@ namespace estrutura::terminal {
         std::istream &input;
         std::ostream &output;
 
-        void printDiff(const nucleo::TextDiff &diff) const;
-
         void compare(std::istream &arguments) const;
 
         void printHelp() const;

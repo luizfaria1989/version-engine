@@ -1,5 +1,5 @@
 #include "TerminalUI.hpp"
-#include "estrutura/nucleo/WordEdit.hpp"
+#include "estrutura/terminal/DiffFormatter.hpp"
 
 #include <string>
 #include <sstream>
@@ -17,20 +17,6 @@ namespace estrutura::terminal {
             std::ostringstream content;
             content << file.rdbuf();
             return content.str();
-        }
-
-        std::string formatWord(const nucleo::WordEdit &word) {
-            switch (word.kind) {
-                case nucleo::EditKind::Kept:
-                    return word.before;
-                case nucleo::EditKind::Changed:
-                    return "[-" + word.before + "-]{+" + word.after + "+}";
-                case nucleo::EditKind::Removed:
-                    return "[-" + word.before + "-]";
-                case nucleo::EditKind::Added:
-                    return "{+" + word.after + "+}";
-            }
-            return "";
         }
     }
 
@@ -75,7 +61,7 @@ namespace estrutura::terminal {
         } else if (!after.has_value()) {
             output << "Não foi possível abrir o arquivo: " << secondPath << "\n";
         } else {
-            printDiff(differ.diff(*before, *after));
+            output << DiffFormatter::format(differ.diff(*before, *after));
         }
     }
 
@@ -83,40 +69,6 @@ namespace estrutura::terminal {
         output << "comparar <a> <b>	compara os arquivos a e b\n"
         << "ajuda						esta lista\n"
         << "sair						encerra\n";
-    }
-
-    void TerminalUI::printDiff(const nucleo::TextDiff &diff) const {
-        if (diff.isIdentical()) {
-            output << "Os arquivos são iguais.\n";
-            return;
-        }
-
-        for (const nucleo::LineEdit &line: diff.lines) {
-            switch (line.kind) {
-                case nucleo::EditKind::Kept:
-                    output << "  " << line.beforeText << "\n";
-                    break;
-                case nucleo::EditKind::Removed:
-                    output << "- " << line.beforeText << "\n";
-                    break;
-                case nucleo::EditKind::Added:
-                    output << "+ " << line.afterText << "\n";
-                    break;
-                case nucleo::EditKind::Changed: {
-                    output << "~ ";
-                    bool firstWord = true;
-                    for (const nucleo::WordEdit &word: line.words) {
-                        if (!firstWord) {
-                            output << " ";
-                        }
-                        output << formatWord(word);
-                        firstWord = false;
-                    }
-                    output << "\n";
-                    break;
-                }
-            }
-        }
     }
 
     void TerminalUI::printVersions(const std::vector<nucleo::Version> &versions) {
