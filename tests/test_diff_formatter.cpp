@@ -45,3 +45,17 @@ TEST(DiffFormatter, LinhaMantidaComDoisEspaços) {
 
     EXPECT_EQ(DiffFormatter::format(diff), "  a\n+ b\n");
 }
+
+TEST(DiffFormatter, TrocadaMostraAsPalavras) {
+    LineEdit trocada = linha(EditKind::Changed, "I count one", "I count two");
+    trocada.words = {
+        palavra(EditKind::Kept, "I", "I"),
+        palavra(EditKind::Kept, "count", "count"),
+        palavra(EditKind::Changed, "one", "two")
+    };
+
+    TextDiff diff;
+    diff.lines = {trocada};
+
+    EXPECT_EQ(DiffFormatter::format(diff), "~ I count [-one-]{+two+}\n");
+}
