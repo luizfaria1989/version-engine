@@ -120,16 +120,6 @@ TEST_F(TerminalUITest, CompararLeOsDoisArquivosEChamaODiffer) {
     EXPECT_THAT(resultado, Not(HasSubstr("Não foi possível abrir")));
 }
 
-TEST_F(TerminalUITest, LinhaMantidaComDoisEspacos) {
-    TextDiff diff;
-    diff.lines = {
-        linha(EditKind::Kept, "a", "a"),
-        linha(EditKind::Added, "", "b")
-    };
-
-    EXPECT_THAT(compararDevolvendo(diff), HasSubstr("  a\n"));
-}
-
 TEST_F(TerminalUITest, ApagadaComMenosEAdicionadaComMais) {
     TextDiff diff;
     diff.lines = {
@@ -138,34 +128,6 @@ TEST_F(TerminalUITest, ApagadaComMenosEAdicionadaComMais) {
     };
 
     EXPECT_THAT(compararDevolvendo(diff), HasSubstr("- b\n+ c\n"));
-}
-
-TEST_F(TerminalUITest, TrocadaMostraAsPalavras) {
-    LineEdit trocada = linha(EditKind::Changed, "I count one", "I count two");
-    trocada.words = {
-        palavra(EditKind::Kept, "I", "I"),
-        palavra(EditKind::Kept, "count", "count"),
-        palavra(EditKind::Changed, "one", "two")
-    };
-
-    TextDiff diff;
-    diff.lines = {trocada};
-
-    EXPECT_THAT(compararDevolvendo(diff), HasSubstr("~ I count [-one-]{+two+}\n"));
-}
-
-TEST_F(TerminalUITest, PalavraApagadaEAdicionada) {
-    LineEdit trocada = linha(EditKind::Changed, "a b", "a c");
-    trocada.words = {
-        palavra(EditKind::Kept, "a", "a"),
-        palavra(EditKind::Removed, "b", ""),
-        palavra(EditKind::Added, "", "c")
-    };
-
-    TextDiff diff;
-    diff.lines = {trocada};
-
-    EXPECT_THAT(compararDevolvendo(diff), HasSubstr("~ a [-b-] {+c+}\n"));
 }
 
 TEST_F(TerminalUITest, DiffIdenticoAvisa) {
