@@ -21,6 +21,7 @@ add_library(version_core STATIC
         estrutura/nucleo/TextSplitter.cpp
         estrutura/nucleo/TokenAlignmentProblem.cpp
         estrutura/terminal/TerminalUI.cpp
+        estrutura/terminal/DiffFormatter.cpp
 
         estrutura/adaptadores/FolderVersionStore.cpp
         estrutura/adaptadores/SystemClock.cpp
