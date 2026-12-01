@@ -5,22 +5,9 @@
 
 namespace estrutura::terminal {
     namespace {
-        std::string formatWord(const nucleo::WordEdit &word) {
-            switch (word.kind) {
-                case nucleo::EditKind::Kept:
-                    return word.before;
-                case nucleo::EditKind::Changed:
-                    return "[-" + word.before + "-]{+" + word.after + "+}";
-                case nucleo::EditKind::Removed:
-                    return "[-" + word.before + "-]";
-                case nucleo::EditKind::Added:
-                    return "{+" + word.after + "+}";
-            }
-            return "";
-        }
-
         constexpr const char *red = "\033[31m";
         constexpr const char *green = "\033[32m";
+        constexpr const char *yellow = "\033[33m";
         constexpr const char *reset = "\033[0m";
 
         std::string paint(const std::string &text, const char *color, const Colors colors) {
@@ -28,6 +15,20 @@ namespace estrutura::terminal {
                 return text;
             }
             return color + text + reset;
+        }
+
+        std::string formatWord(const nucleo::WordEdit &word, const Colors colors) {
+            switch (word.kind) {
+                case nucleo::EditKind::Kept:
+                    return word.before;
+                case nucleo::EditKind::Changed:
+                    return paint("[-" + word.before + "-]", red, colors) + paint("{+" + word.after + "+}", green, colors);
+                case nucleo::EditKind::Removed:
+                    return "[-" + word.before + "-]";
+                case nucleo::EditKind::Added:
+                    return "{+" + word.after + "+}";
+            }
+            return "";
         }
 
     }
@@ -52,13 +53,13 @@ namespace estrutura::terminal {
                     text << paint("+ " + line.afterText, green, colors) << "\n";
                     break;
                 case nucleo::EditKind::Changed: {
-                    text << "~ ";
+                    text << paint( "~", yellow, colors) << " ";
                     bool firstWord = true;
                     for (const nucleo::WordEdit &word: line.words) {
                         if (!firstWord) {
                             text << " ";
                         }
-                        text << formatWord(word);
+                        text << formatWord(word, colors);
                         firstWord = false;
                     }
                     text << "\n";
