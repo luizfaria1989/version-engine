@@ -26,8 +26,8 @@ namespace estrutura::terminal {
         }
     }
 
-    TerminalUI::TerminalUI(const nucleo::IDiffer &differ, std::istream &input, std::ostream &output)
-        : differ(differ), input(input), output(output) {
+    TerminalUI::TerminalUI(const nucleo::IDiffer &differ, std::istream &input, std::ostream &output, const Colors colors)
+        : differ(differ), input(input), output(output), colors(colors) {
     }
 
     void TerminalUI::run() const {
@@ -71,7 +71,7 @@ namespace estrutura::terminal {
         } else if (!after.has_value()) {
             output << "Não foi possível abrir o arquivo: " << secondPath << "\n";
         } else {
-            output << DiffFormatter::format(differ.diff(*before, *after));
+            output << DiffFormatter::format(differ.diff(*before, *after), colors);
         }
     }
 
