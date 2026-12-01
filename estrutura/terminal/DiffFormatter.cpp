@@ -24,9 +24,9 @@ namespace estrutura::terminal {
                 case nucleo::EditKind::Changed:
                     return paint("[-" + word.before + "-]", red, colors) + paint("{+" + word.after + "+}", green, colors);
                 case nucleo::EditKind::Removed:
-                    return "[-" + word.before + "-]";
+                    return paint("[-" + word.before + "-]", red, colors);
                 case nucleo::EditKind::Added:
-                    return "{+" + word.after + "+}";
+                    return paint("{+" + word.after + "+}", green, colors);
             }
             return "";
         }
