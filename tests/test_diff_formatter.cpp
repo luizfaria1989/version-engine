@@ -95,3 +95,10 @@ TEST(DiffFormatter, ApagadaEmVermelhoComCor) {
 
     EXPECT_EQ(DiffFormatter::format(diff, Colors::On), vermelho + "- b" + semCor + "\n");
 }
+
+TEST(DiffFormatter, AdicionadaEmVerdeComCor) {
+    TextDiff diff;
+    diff.lines = {linha(EditKind::Added, "", "c")};
+
+    EXPECT_EQ(DiffFormatter::format(diff, Colors::On), verde + "+ c" + semCor + "\n");
+}
