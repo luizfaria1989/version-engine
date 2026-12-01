@@ -20,6 +20,7 @@ namespace estrutura::terminal {
         }
 
         constexpr const char *red = "\033[31m";
+        constexpr const char *green = "\033[32m";
         constexpr const char *reset = "\033[0m";
 
         std::string paint(const std::string &text, const char *color, const Colors colors) {
@@ -48,7 +49,7 @@ namespace estrutura::terminal {
                     text << paint("- " + line.beforeText, red, colors) << "\n";
                     break;
                 case nucleo::EditKind::Added:
-                    text << "+ " << line.afterText << "\n";
+                    text << paint("+ " + line.afterText, green, colors) << "\n";
                     break;
                 case nucleo::EditKind::Changed: {
                     text << "~ ";
