@@ -4,11 +4,12 @@
 #include <string>
 
 #include "estrutura/nucleo/TextDiff.hpp"
+#include "estrutura/terminal/Colors.hpp"
 
 namespace estrutura::terminal {
     class DiffFormatter {
     public:
-        [[nodiscard]] static std::string format(const nucleo::TextDiff &diff);
+        [[nodiscard]] static std::string format(const nucleo::TextDiff &diff, Colors colors = Colors::Off);
     };
 }
 #endif

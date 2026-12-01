@@ -18,9 +18,20 @@ namespace estrutura::terminal {
             }
             return "";
         }
+
+        constexpr const char *red = "\033[31m";
+        constexpr const char *reset = "\033[0m";
+
+        std::string paint(const std::string &text, const char *color, const Colors colors) {
+            if (colors == Colors::Off) {
+                return text;
+            }
+            return color + text + reset;
+        }
+
     }
 
-    std::string DiffFormatter::format(const nucleo::TextDiff &diff) {
+    std::string DiffFormatter::format(const nucleo::TextDiff &diff, const Colors colors) {
         std::ostringstream text;
 
         if (diff.isIdentical()) {
@@ -34,7 +45,7 @@ namespace estrutura::terminal {
                     text << "  " << line.beforeText << "\n";
                     break;
                 case nucleo::EditKind::Removed:
-                    text << "- " << line.beforeText << "\n";
+                    text << paint("- " + line.beforeText, red, colors) << "\n";
                     break;
                 case nucleo::EditKind::Added:
                     text << "+ " << line.afterText << "\n";
