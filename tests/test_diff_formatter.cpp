@@ -132,3 +132,16 @@ TEST(DiffFormatter, PalavraApagadaEAdicionadaComCor) {
     EXPECT_EQ(DiffFormatter::format(diff, Colors::On),
         amarelo + "~" + semCor + " a " + vermelho +  "[-b-]" + semCor + " " + verde + "{+c+}" + semCor + "\n");
 }
+
+TEST(DiffFormatter, MantidaEAvisoFicaSemCor) {
+    TextDiff comMudanca;
+    comMudanca.lines = {linha(EditKind::Kept, "a", "a"),
+        linha(EditKind::Added, "", "b")};
+    TextDiff identico;
+    identico.lines = {linha(EditKind::Kept, "a", "a")};
+
+    EXPECT_EQ(DiffFormatter::format(comMudanca, Colors::On),
+        "  a\n" + verde + "+ b" + semCor + "\n");
+    EXPECT_EQ(DiffFormatter::format(identico, Colors::On),
+        "Os arquivos são iguais.\n");
+}
