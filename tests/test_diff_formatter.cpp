@@ -102,3 +102,18 @@ TEST(DiffFormatter, AdicionadaEmVerdeComCor) {
 
     EXPECT_EQ(DiffFormatter::format(diff, Colors::On), verde + "+ c" + semCor + "\n");
 }
+
+TEST(DiffFormatter, TrocadaComSinalAmarelo) {
+    LineEdit trocada = linha(EditKind::Changed, "I count one", "I count two");
+    trocada.words = {
+        palavra(EditKind::Kept, "I", "I"),
+        palavra(EditKind::Kept, "count", "count"),
+        palavra(EditKind::Changed, "one", "two")
+    };
+
+    TextDiff diff;
+    diff.lines = {trocada};
+
+    EXPECT_EQ(DiffFormatter::format(diff, Colors::On),
+        amarelo + "~" + semCor + " I count " + vermelho + "[-one-]" + semCor + verde + "{+two+}" + semCor + "\n");
+}
