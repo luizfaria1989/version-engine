@@ -4,12 +4,14 @@
 
 #include "estrutura/nucleo/TextDiff.hpp"
 #include "estrutura/terminal/DiffFormatter.hpp"
+#include "estrutura/terminal/Colors.hpp"
 
 using estrutura::nucleo::EditKind;
 using estrutura::nucleo::LineEdit;
 using estrutura::nucleo::TextDiff;
 using estrutura::nucleo::WordEdit;
 using estrutura::terminal::DiffFormatter;
+using estrutura::terminal::Colors;
 
 namespace  {
     LineEdit linha(const EditKind kind, const std::string &antes, const std::string &depois) {
@@ -27,6 +29,12 @@ namespace  {
         edit.after = depois;
         return edit;
     }
+
+    const std::string vermelho = "\033[31m";
+    const std::string verde = "\033[32m";
+    const std::string amarelo = "\033[33m";
+    const std::string semCor = "\033[0m";
+
 }
 
 TEST(DiffFormatter, ApagadaComMenosEAdicionadaComMais) {
@@ -79,4 +87,11 @@ TEST(DiffFormatter, DiffIdenticoAvisa) {
     diff.lines = {linha(EditKind::Kept, "a", "a")};
 
     EXPECT_EQ(DiffFormatter::format(diff), "Os arquivos são iguais.\n");
+}
+
+TEST(DiffFormatter, ApagadaEmVermelhoComCor) {
+    TextDiff diff;
+    diff.lines = {linha(EditKind::Removed, "b", "")};
+
+    EXPECT_EQ(DiffFormatter::format(diff, Colors::On), vermelho + "- b" + semCor + "\n");
 }
