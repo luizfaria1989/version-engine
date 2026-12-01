@@ -12,12 +12,14 @@
 #include "estrutura/nucleo/TextDiff.hpp"
 #include "estrutura/nucleo/WordEdit.hpp"
 #include "estrutura/terminal/TerminalUI.hpp"
+#include "estrutura/terminal/Colors.hpp"
 
 using estrutura::nucleo::EditKind;
 using estrutura::nucleo::LineEdit;
 using estrutura::nucleo::TextDiff;
 using estrutura::nucleo::WordEdit;
 using estrutura::terminal::TerminalUI;
+using estrutura::terminal::Colors;
 
 using mocks::MockDiffer;
 using testing::_;
@@ -55,10 +57,11 @@ class TerminalUITest : public testing::Test {
 protected:
     testing::StrictMock<MockDiffer> differ;
     std::ostringstream saida;
+    Colors cores = Colors::Off;
 
     std::string rodar(const std::string &comandos) {
         std::istringstream entrada(comandos);
-        const TerminalUI terminal(differ, entrada, saida);
+        const TerminalUI terminal(differ, entrada, saida, cores);
         terminal.run();
         return saida.str();
     }
@@ -164,4 +167,12 @@ TEST_F(TerminalUITest, PastaNoLugarDeArquivoAvisaEContinua) {
 
     EXPECT_THAT(resultado, HasSubstr("Não foi possível abrir o arquivo"));
     EXPECT_THAT(resultado, HasSubstr("sair"));
+}
+
+TEST_F(TerminalUITest, CompararComCorPintaODiff) {
+    cores = Colors::On;
+    TextDiff diff;
+    diff.lines = {linha(EditKind::Removed, "b", "")};
+
+    EXPECT_THAT(compararDevolvendo(diff), HasSubstr("\033[31m- b\033[0m\n"));
 }
