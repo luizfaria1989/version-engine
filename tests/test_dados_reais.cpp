@@ -35,14 +35,27 @@ protected:
 TEST_F(DadosReaisTest, Rascunho1Contra2TemAsMudancasEsperadas) {
     const TextDiff diff = compararExemplos("rascunho-1.txt", "rascunho-2.txt");
 
-    ASSERT_EQ(diff.lines.size(), 15u);
+    ASSERT_EQ(diff.lines.size(), 14u);
     EXPECT_EQ(diff.count(EditKind::Kept), 10);
-    EXPECT_EQ(diff.count(EditKind::Changed), 1);
-    EXPECT_EQ(diff.count(EditKind::Added), 2);
-    EXPECT_EQ(diff.count(EditKind::Removed), 2);
+    EXPECT_EQ(diff.count(EditKind::Changed), 2);
+    EXPECT_EQ(diff.count(EditKind::Added), 1);
+    EXPECT_EQ(diff.count(EditKind::Removed), 1);
 
     EXPECT_EQ(diff.lines[3].kind, EditKind::Added);
     EXPECT_EQ(diff.lines[3].afterText, "until the morning finds me here");
+}
+
+TEST_F(DadosReaisTest, Rascunho1Contra2PareiaOVersoReescrito) {
+    const TextDiff diff = compararExemplos("rascunho-1.txt", "rascunho-2.txt");
+    ASSERT_EQ(diff.lines.size(), 14u);
+
+    EXPECT_EQ(diff.lines[9].kind, EditKind::Removed);
+    EXPECT_EQ(diff.lines[9].beforeText, "the river keeps its secrets down");
+
+    const LineEdit &linha = diff.lines[10];
+    EXPECT_EQ(linha.kind, EditKind::Changed);
+    EXPECT_EQ(linha.beforeText, "I hold the night like borrowed time");
+    EXPECT_EQ(linha.afterText, "I hold the night like a borrowed coat");
 }
 
 TEST_F(DadosReaisTest, Rascunho1Contra2MostraOneVirandoTwo) {
