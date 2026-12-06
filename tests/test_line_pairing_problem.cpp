@@ -41,3 +41,15 @@ TEST(LinePairingProblem, LinhaSemParCustaUm) {
     EXPECT_EQ(problem.unmatchedXCost(1), 1);
     EXPECT_EQ(problem.unmatchedYCost(1), 1);
 }
+
+TEST(LinePairingProblem, ONeedlemanWunschPareiaAsParecidasMesmoDeslocadas) {
+    LinePairingProblem problem(2, 3);
+    problem.markPairable(0, 1);
+    problem.markPairable(1, 2);
+
+    const Alignment alinhamento = NeedlemanWunschAligner().align(problem);
+
+    EXPECT_EQ(alinhamento.cost, 1);
+    const std::vector<AlignmentColumn> esperado = {{std::nullopt, 0}, {0, 1}, {1, 2}};
+    EXPECT_EQ(alinhamento.columns, esperado);
+}
