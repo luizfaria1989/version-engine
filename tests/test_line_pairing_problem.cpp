@@ -20,3 +20,17 @@ TEST(LinePairingProblem, TamanhosSaoOsDoBloco) {
     EXPECT_EQ(problem.lengthX(), 2);
     EXPECT_EQ(problem.lengthY(), 3);
 }
+
+TEST(LinePairingProblem, SoOParMarcadoSaiDeGraca) {
+    LinePairingProblem problem(2, 3);
+
+    problem.markPairable(0, 2);
+
+    for (int removida = 0; removida < 2; removida++) {
+        for (int adicionada = 0; adicionada < 3; adicionada++ ) {
+            SCOPED_TRACE("par " + std::to_string(removida) + ", " + std::to_string(adicionada));
+            const int esperado = (removida == 0 && adicionada == 2) ? 0 : 3;
+            EXPECT_EQ(problem.pairCost(removida, adicionada), esperado);
+        }
+    }
+}
