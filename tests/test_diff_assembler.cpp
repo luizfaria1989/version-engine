@@ -210,3 +210,19 @@ TEST_F(DiffAssemblerTest, BlocoDeslocadoPareiaPelaSemelhanca) {
     EXPECT_EQ(resultado.lines[2].beforeText, "d e f");
     EXPECT_EQ(resultado.lines[2].afterText, "d e f2");
 }
+
+TEST_F(DiffAssemblerTest, SemParecidasAsApagadasVemAntesDasAdicionadas) {
+    const TextDiff resultado = assemble({"a b", "c d"}, {"e f", "g h"},
+                                        {{0, std::nullopt}, {1, std::nullopt},
+                                         {std::nullopt, 0}, {std::nullopt, 1}});
+    ASSERT_EQ(resultado.lines.size(), 4u);
+
+    EXPECT_EQ(resultado.lines[0].beforeText, "a b");
+    EXPECT_EQ(resultado.lines[1].beforeText, "c d");
+    EXPECT_EQ(resultado.lines[2].afterText, "e f");
+    EXPECT_EQ(resultado.lines[3].afterText, "g h");
+    EXPECT_EQ(resultado.lines[0].kind, EditKind::Removed);
+    EXPECT_EQ(resultado.lines[1].kind, EditKind::Removed);
+    EXPECT_EQ(resultado.lines[2].kind, EditKind::Added);
+    EXPECT_EQ(resultado.lines[3].kind, EditKind::Added);
+}
