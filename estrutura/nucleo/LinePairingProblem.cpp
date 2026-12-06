@@ -31,11 +31,7 @@ namespace estrutura::nucleo {
         return pairable.at(cellIndex(xIndex, yIndex, addedCount)) ? 0 : notPairableCost;
     }
 
-    int LinePairingProblem:: unmatchedXCost(int xIndex) const {
-        notImplemented("LinePairingProblem::unmatchedXCost", xIndex);
-    }
+    int LinePairingProblem:: unmatchedXCost(const int xIndex) const { return unmatchedCost; }
 
-    int LinePairingProblem::unmatchedYCost(int yIndex) const {
-        notImplemented("LinePairingProblem::unmatchedYCost", yIndex);
-    }
+    int LinePairingProblem::unmatchedYCost(const int yIndex) const { return unmatchedCost; }
 }
