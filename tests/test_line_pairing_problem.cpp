@@ -34,3 +34,10 @@ TEST(LinePairingProblem, SoOParMarcadoSaiDeGraca) {
         }
     }
 }
+
+TEST(LinePairingProblem, LinhaSemParCustaUm) {
+    const LinePairingProblem problem(2, 3);
+
+    EXPECT_EQ(problem.unmatchedXCost(1), 1);
+    EXPECT_EQ(problem.unmatchedYCost(1), 1);
+}
