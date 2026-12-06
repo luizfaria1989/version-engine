@@ -5,7 +5,6 @@
 #include "estrutura/nucleo/TextSplitter.hpp"
 #include "estrutura/nucleo/TokenAlignmentProblem.hpp"
 #include "estrutura/alinhamento/IAligner.hpp"
-#include "estrutura/nucleo/LinePairingProblem.hpp"
 
 namespace estrutura::nucleo {
     namespace {
@@ -107,13 +106,7 @@ namespace estrutura::nucleo {
         return result;
     }
 
-    void DiffAssembler::closeBlock(std::vector<LineEdit> &removed, std::vector<LineEdit> &added,
-                                   std::vector<LineEdit> &output) const {
-        if (removed.empty() || added.empty()) {
-            flushUnpaired(removed, added, output);
-            return;
-        }
-
+    LinePairingProblem DiffAssembler::pairingFor(const std::vector<LineEdit> &removed, const std::vector<LineEdit> &added) const {
         const int removedCount = static_cast<int>(removed.size());
         const int addedCount = static_cast<int>(added.size());
 
@@ -125,6 +118,17 @@ namespace estrutura::nucleo {
                 }
             }
         }
+        return pairing;
+    }
+
+    void DiffAssembler::closeBlock(std::vector<LineEdit> &removed, std::vector<LineEdit> &added,
+                                   std::vector<LineEdit> &output) const {
+        if (removed.empty() || added.empty()) {
+            flushUnpaired(removed, added, output);
+            return;
+        }
+
+        const LinePairingProblem pairing = pairingFor(removed, added);
 
         std::vector<LineEdit> pendingRemoved;
         std::vector<LineEdit> pendingAdded;

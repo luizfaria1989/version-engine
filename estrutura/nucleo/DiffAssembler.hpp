@@ -9,6 +9,7 @@
 #include "estrutura/nucleo/TextDiff.hpp"
 #include "estrutura/nucleo/WordEdit.hpp"
 #include "estrutura/nucleo/LineEdit.hpp"
+#include "estrutura/nucleo/LinePairingProblem.hpp"
 
 namespace estrutura::nucleo {
     class DiffAssembler {
@@ -16,6 +17,8 @@ namespace estrutura::nucleo {
 
         [[nodiscard]] std::vector<WordEdit>
         wordEdits(const std::string &beforeLine, const std::string &afterLine) const;
+
+        [[nodiscard]] LinePairingProblem pairingFor(const std::vector<LineEdit> &removed, const std::vector<LineEdit> &added) const;
 
         void closeBlock(std::vector<LineEdit>& removed, std::vector<LineEdit>& added, std::vector<LineEdit>& output) const;
 
