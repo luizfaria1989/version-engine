@@ -3,6 +3,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <algorithm>
 
 #include <gtest/gtest.h>
 
@@ -173,4 +174,16 @@ TEST_F(DadosReaisTest, ArquivoGrandeComPoucasMudancas) {
     EXPECT_EQ(oraculo::beforeSide(diff), antes);
     EXPECT_EQ(oraculo::afterSide(diff), depois);
     EXPECT_TRUE(oraculo::indicesAreConsecutive(diff));
+}
+
+TEST_F(DadosReaisTest, ReiLearPareiaAEntradaDeKentMesmoComAsLinhasAMaisDoFolio) {
+    const TextDiff diff = compararExemplos("rei-lear/cena-1-1-quarto-1608.txt",
+                                           "rei-lear/cena-1-1-folio-1623.txt");
+
+    const auto entrada = std::find_if(diff.lines.begin(), diff.lines.end(), [](const LineEdit &linha) {
+        return linha.beforeText == "Enter Kent, Gloster, and Bastard.";
+    });
+    ASSERT_NE(entrada, diff.lines.end());
+    EXPECT_EQ(entrada->kind, EditKind::Changed);
+    EXPECT_EQ(entrada->afterText, "Enter Kent, Gloucester, and Edmond.");
 }
