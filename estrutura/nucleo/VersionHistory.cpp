@@ -9,7 +9,17 @@ namespace estrutura::nucleo {
 
     std::optional<Version> VersionHistory::save(const std::string &document, const std::string &text,
                                                 const std::string &message) {
-        notImplemented("VersionHistory::save", document, text, message, store, clock);
+        const std::vector<Version> savedVersions = store.versions(document);
+        const int versionNumber = savedVersions.empty() ? 1 : savedVersions.back().number + 1;
+
+        Version version;
+        version.number = versionNumber;
+        version.message = message;
+        version.createdAt = clock.now();
+        version.text = text;
+
+        store.append(document, version);
+        return version;
     }
 
     std::vector<Version> VersionHistory::versions(const std::string &document) const {
