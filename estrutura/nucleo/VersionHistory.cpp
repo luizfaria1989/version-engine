@@ -38,10 +38,9 @@ namespace estrutura::nucleo {
     }
 
     TextDiff VersionHistory::changesSinceLatest(const std::string &document, const std::string &text) const {
-
         const std::vector<Version> savedVersions = store.versions(document);
 
-        const std::string lastVersionText = savedVersions.back().text;
+        const std::string lastVersionText = savedVersions.empty() ? "" : savedVersions.back().text;
 
         return differ.diff(lastVersionText, text);
     }
