@@ -1,6 +1,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include <stdexcept>
 
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
@@ -30,6 +31,8 @@ using testing::Return;
 using testing::ElementsAre;
 using testing::Field;
 using testing::AllOf;
+using testing::ThrowsMessage;
+using testing::HasSubstr;
 
 class VersionHistoryTest : public testing::Test {
 protected:
@@ -104,4 +107,12 @@ TEST_F(VersionHistoryTest, DiffEntreVersoesMostraVersoTrocado) {
     EXPECT_EQ(mudancas.lines[0].kind, EditKind::Changed);
     EXPECT_EQ(mudancas.lines[0].beforeText, "the city sleeps");
     EXPECT_EQ(mudancas.lines[0].afterText, "the city never sleeps");
+}
+
+TEST_F(VersionHistoryTest, DiffComVersaoInexistenteLancaExcecao) {
+    history.save("letra", "the city sleeps", "primeira versão");
+
+    const auto chamada = [&] { static_cast<void>(history.diff("letra", 1, 42)); };
+
+    EXPECT_THAT(chamada, ThrowsMessage<std::out_of_range>(HasSubstr("42")));
 }
