@@ -77,7 +77,14 @@ TEST_F(VersionHistoryTest, TextoDiferenteViraVersaoDois) {
 
     const std::vector<Version> lista = history.versions("letra");
 
-
     EXPECT_THAT(lista, ElementsAre(AllOf(Field(&Version::number, 1), Field(&Version::text, "the city sleeps")),
                                AllOf(Field(&Version::number, 2), Field(&Version::text, "the city never sleeps"))));
+}
+
+TEST_F(VersionHistoryTest, DocumentosSaemEmOrdemAlfabetica) {
+    history.save("verso", "the city sleeps", "primeira versão do verso");
+
+    history.save("refrao", "the city never sleeps", "primeira versão do refrao");
+
+    EXPECT_THAT(history.documents(), ElementsAre("refrao", "verso"));
 }
