@@ -44,7 +44,7 @@ namespace estrutura::nucleo {
     }
 
     std::vector<std::string> VersionHistory::documents() const {
-        notImplemented("VersionHistory::documents");
+        return store.documents();
     }
 
     Version VersionHistory::find(const std::string &document, const int versionNumber) const {
