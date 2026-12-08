@@ -3,6 +3,7 @@
 #include <vector>
 
 #include <gtest/gtest.h>
+#include <gmock/gmock.h>
 
 #include "estrutura/nucleo/TextDiff.hpp"
 #include "estrutura/nucleo/Version.hpp"
@@ -22,6 +23,9 @@ using estrutura::nucleo::AlignmentDiffer;
 using mocks::MockClock;
 using testing::NiceMock;
 using testing::Return;
+using testing::ElementsAre;
+using testing::Field;
+using testing::AllOf;
 
 class VersionHistoryTest : public testing::Test {
 protected:
@@ -61,4 +65,19 @@ TEST_F(VersionHistoryTest, MesmoTextoNaoCriaVersao) {
 
     EXPECT_FALSE(repetida.has_value());
     EXPECT_EQ(store.versions("letra").size(), 1u);
+}
+
+TEST_F(VersionHistoryTest, TextoDiferenteViraVersaoDois) {
+    history.save("letra", "the city sleeps", "primeira versão");
+
+    const std::optional<Version> salvaVersaoDois = history.save("letra", "the city never sleeps", "segunda versão");
+
+    ASSERT_TRUE(salvaVersaoDois.has_value());
+    EXPECT_EQ(salvaVersaoDois->number, 2);
+
+    const std::vector<Version> lista = history.versions("letra");
+
+
+    EXPECT_THAT(lista, ElementsAre(AllOf(Field(&Version::number, 1), Field(&Version::text, "the city sleeps")),
+                               AllOf(Field(&Version::number, 2), Field(&Version::text, "the city never sleeps"))));
 }
