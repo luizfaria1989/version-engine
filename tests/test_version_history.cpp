@@ -33,6 +33,8 @@ using testing::Field;
 using testing::AllOf;
 using testing::ThrowsMessage;
 using testing::HasSubstr;
+using testing::SizeIs;
+using testing::Each;
 
 class VersionHistoryTest : public testing::Test {
 protected:
@@ -128,4 +130,10 @@ TEST_F(VersionHistoryTest, ComparaComAUltimaVersao) {
 
     EXPECT_EQ(mudancas.lines[0].kind, EditKind::Kept);
     EXPECT_EQ(mudancas.lines[1].kind, EditKind::Added);
+}
+
+TEST_F(VersionHistoryTest, SemNenhumaVersaoTudoEhAdded) {
+    const TextDiff mudancas = history.changesSinceLatest("nova", "a\nb");
+
+    EXPECT_THAT(mudancas.lines, AllOf(SizeIs(2), Each(Field(&LineEdit::kind, EditKind::Added))));
 }
