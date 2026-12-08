@@ -33,6 +33,7 @@ add_executable(version_tests
         TestFiles.hpp
         test_diff_formatter.cpp
         test_line_pairing_problem.cpp
+        MemoryVersionStore.hpp
 )
 
 target_compile_definitions(version_tests PRIVATE EXEMPLOS_DIR="${PROJECT_SOURCE_DIR}/exemplos")
