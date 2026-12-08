@@ -1,5 +1,8 @@
 #include "VersionHistory.hpp"
 
+#include <string>
+#include <stdexcept>
+
 #include "estrutura/NotImplemented.hpp"
 
 namespace estrutura::nucleo {
@@ -53,6 +56,6 @@ namespace estrutura::nucleo {
                 return version;
             }
         }
-        notImplemented("VersionHistory::find", document, versionNumber);
+        throw std::out_of_range("VersionHistory::find: versão " + std::to_string(versionNumber) + " não existe em " + document);
     }
 } // namespace estrutura::nucleo
