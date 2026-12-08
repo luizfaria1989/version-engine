@@ -10,6 +10,8 @@
 #include "estrutura/nucleo/VersionHistory.hpp"
 #include "estrutura/alinhamento/NeedlemanWunschAligner.hpp"
 #include "estrutura/nucleo/AlignmentDiffer.hpp"
+#include "estrutura/nucleo/LineEdit.hpp"
+#include "estrutura/nucleo/EditKind.hpp"
 
 #include "MemoryVersionStore.hpp"
 #include "Mocks.hpp"
@@ -19,6 +21,8 @@ using estrutura::nucleo::Version;
 using estrutura::nucleo::VersionHistory;
 using estrutura::alinhamento::NeedlemanWunschAligner;
 using estrutura::nucleo::AlignmentDiffer;
+using estrutura::nucleo::LineEdit;
+using estrutura::nucleo::EditKind;
 
 using mocks::MockClock;
 using testing::NiceMock;
@@ -87,4 +91,17 @@ TEST_F(VersionHistoryTest, DocumentosSaemEmOrdemAlfabetica) {
     history.save("refrao", "the city never sleeps", "primeira versão do refrao");
 
     EXPECT_THAT(history.documents(), ElementsAre("refrao", "verso"));
+}
+
+TEST_F(VersionHistoryTest, DiffEntreVersoesMostraVersoTrocado) {
+    history.save("letra", "the city sleeps", "primeira versão");
+
+    history.save("letra", "the city never sleeps", "segunda versão");
+
+    const TextDiff mudancas = history.diff("letra", 1, 2);
+
+    ASSERT_EQ(mudancas.lines.size(), 1u);
+    EXPECT_EQ(mudancas.lines[0].kind, EditKind::Changed);
+    EXPECT_EQ(mudancas.lines[0].beforeText, "the city sleeps");
+    EXPECT_EQ(mudancas.lines[0].afterText, "the city never sleeps");
 }
