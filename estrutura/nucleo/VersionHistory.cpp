@@ -28,7 +28,7 @@ namespace estrutura::nucleo {
     }
 
     std::vector<Version> VersionHistory::versions(const std::string &document) const {
-        notImplemented("VersionHistory::versions", document);
+        return store.versions(document);
     }
 
     TextDiff VersionHistory::diff(const std::string &document, const int fromVersion, const int toVersion) const {
