@@ -32,7 +32,7 @@ namespace estrutura::nucleo {
     }
 
     TextDiff VersionHistory::diff(const std::string &document, const int fromVersion, const int toVersion) const {
-        notImplemented("VersionHistory::diff", document, fromVersion, toVersion, differ);
+        return differ.diff(find(document, fromVersion).text, find(document, toVersion).text);
     }
 
     TextDiff VersionHistory::changesSinceLatest(const std::string &document, const std::string &text) const {
@@ -48,6 +48,11 @@ namespace estrutura::nucleo {
     }
 
     Version VersionHistory::find(const std::string &document, const int versionNumber) const {
+        for (const auto &version: versions(document)) {
+            if (versionNumber == version.number) {
+                return version;
+            }
+        }
         notImplemented("VersionHistory::find", document, versionNumber);
     }
 } // namespace estrutura::nucleo
