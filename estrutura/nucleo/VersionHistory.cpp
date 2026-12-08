@@ -10,8 +10,7 @@ namespace estrutura::nucleo {
         : store(store), differ(differ), clock(clock) {
     }
 
-    std::optional<Version> VersionHistory::save(const std::string &document, const std::string &text,
-                                                const std::string &message) {
+    std::optional<Version> VersionHistory::save(const std::string &document, const std::string &text, const std::string &message) {
         const std::vector<Version> savedVersions = store.versions(document);
 
         if (!savedVersions.empty() && savedVersions.back().text == text) {
@@ -39,7 +38,12 @@ namespace estrutura::nucleo {
     }
 
     TextDiff VersionHistory::changesSinceLatest(const std::string &document, const std::string &text) const {
-        notImplemented("VersionHistory::changesSinceLatest", document, text);
+
+        const std::vector<Version> savedVersions = store.versions(document);
+
+        const std::string lastVersionText = savedVersions.back().text;
+
+        return differ.diff(lastVersionText, text);
     }
 
     std::optional<Version> VersionHistory::restore(const std::string &document, const int versionNumber) {
