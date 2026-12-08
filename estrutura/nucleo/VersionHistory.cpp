@@ -10,6 +10,11 @@ namespace estrutura::nucleo {
     std::optional<Version> VersionHistory::save(const std::string &document, const std::string &text,
                                                 const std::string &message) {
         const std::vector<Version> savedVersions = store.versions(document);
+
+        if (!savedVersions.empty() && savedVersions.back().text == text) {
+            return std::nullopt;
+        }
+
         const int versionNumber = savedVersions.empty() ? 1 : savedVersions.back().number + 1;
 
         Version version;
