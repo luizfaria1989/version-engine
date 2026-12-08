@@ -11,6 +11,7 @@
 #include "estrutura/nucleo/AlignmentDiffer.hpp"
 
 #include "MemoryVersionStore.hpp"
+#include "Mocks.hpp"
 
 using estrutura::nucleo::TextDiff;
 using estrutura::nucleo::Version;
@@ -45,4 +46,19 @@ TEST_F(VersionHistoryTest, PrimeiroSaveCriaVersaoUm) {
     EXPECT_EQ(salva->text, "the city sleeps");
     EXPECT_EQ(salva->message, "primeira versão");
     EXPECT_EQ(salva->createdAt, agora);
+
+    EXPECT_EQ(store.versions("letra").size(), 1u);
+}
+
+TEST_F(VersionHistoryTest, MesmoTextoNaoCriaVersao) {
+    const std::optional<Version> salva = history.save("letra", "the city sleeps", "primeira versão");
+
+    ASSERT_TRUE(salva.has_value());
+
+    EXPECT_CALL(clock, now()).Times(0);
+
+    const std::optional<Version> repetida = history.save("letra", "the city sleeps", "salvei de novo");
+
+    EXPECT_FALSE(repetida.has_value());
+    EXPECT_EQ(store.versions("letra").size(), 1u);
 }
