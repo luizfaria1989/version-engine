@@ -116,3 +116,16 @@ TEST_F(VersionHistoryTest, DiffComVersaoInexistenteLancaExcecao) {
 
     EXPECT_THAT(chamada, ThrowsMessage<std::out_of_range>(HasSubstr("42")));
 }
+
+TEST_F(VersionHistoryTest, ComparaComAUltimaVersao) {
+    history.save("letra", "the city sleeps", "primeira versão");
+
+    history.save("letra", "the city never sleeps", "segunda versão");
+
+    const TextDiff mudancas = history.changesSinceLatest("letra", "the city never sleeps\nand dreams");
+
+    ASSERT_EQ(mudancas.lines.size(), 2u);
+
+    EXPECT_EQ(mudancas.lines[0].kind, EditKind::Kept);
+    EXPECT_EQ(mudancas.lines[1].kind, EditKind::Added);
+}
