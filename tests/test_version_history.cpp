@@ -137,3 +137,17 @@ TEST_F(VersionHistoryTest, SemNenhumaVersaoTudoEhAdded) {
 
     EXPECT_THAT(mudancas.lines, AllOf(SizeIs(2), Each(Field(&LineEdit::kind, EditKind::Added))));
 }
+
+TEST_F(VersionHistoryTest, RestoreUmViraVersao3) {
+    history.save("letra", "the city sleeps", "primeira versão");
+    history.save("letra", "the city never sleeps", "segunda versão");
+
+    const std::optional<Version> restaurada = history.restore("letra", 1);
+
+    ASSERT_TRUE(restaurada.has_value());
+    EXPECT_EQ(restaurada->number, 3);
+    EXPECT_EQ(restaurada->text, "the city sleeps");
+    EXPECT_EQ(restaurada->message, "restaura a versão 1");
+
+    EXPECT_EQ(history.versions("letra").size(), 3u);
+}
