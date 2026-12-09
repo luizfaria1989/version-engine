@@ -13,6 +13,11 @@ namespace estrutura::adaptadores {
     }
 
     std::vector<nucleo::Version> FolderVersionStore::versions(const std::string &document) const {
+
+        if (!std::filesystem::exists(root / document)) {
+            return {};
+        }
+
         notImplemented("FolderVersionStore::versions", document);
     }
 
