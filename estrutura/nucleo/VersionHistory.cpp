@@ -3,8 +3,6 @@
 #include <string>
 #include <stdexcept>
 
-#include "estrutura/NotImplemented.hpp"
-
 namespace estrutura::nucleo {
     VersionHistory::VersionHistory(IVersionStore &store, const IDiffer &differ, const IClock &clock)
         : store(store), differ(differ), clock(clock) {
@@ -46,7 +44,9 @@ namespace estrutura::nucleo {
     }
 
     std::optional<Version> VersionHistory::restore(const std::string &document, const int versionNumber) {
-        notImplemented("VersionHistory::restore", document, versionNumber);
+        const std::string oldText = find(document, versionNumber).text;
+
+        return save(document, oldText, "restaura a versão " + std::to_string(versionNumber));
     }
 
     std::vector<std::string> VersionHistory::documents() const {
