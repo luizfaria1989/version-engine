@@ -4,12 +4,15 @@
 #include <vector>
 
 #include <gtest/gtest.h>
+#include <gmock/gmock.h>
 
 #include "estrutura/adaptadores/FolderVersionStore.hpp"
 #include "estrutura/nucleo/Version.hpp"
 
 using estrutura::adaptadores::FolderVersionStore;
 using estrutura::nucleo::Version;
+
+using testing::IsEmpty;
 
 class FolderVersionStoreTest : public testing::Test {
 protected:
@@ -41,4 +44,10 @@ TEST_F(FolderVersionStoreTest, ConstrutorCriaAPasta) {
     const FolderVersionStore store{root};
 
     EXPECT_TRUE(std::filesystem::is_directory(root));
+}
+
+TEST_F(FolderVersionStoreTest, DocumentoDesconhecidoNaoTemVersoes) {
+    const FolderVersionStore store{root};
+
+    EXPECT_THAT(store.versions("desconhecido"), IsEmpty());
 }
