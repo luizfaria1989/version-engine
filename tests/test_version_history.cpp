@@ -151,3 +151,11 @@ TEST_F(VersionHistoryTest, RestoreUmViraVersao3) {
 
     EXPECT_EQ(history.versions("letra").size(), 3u);
 }
+
+TEST_F(VersionHistoryTest, RestaurarAUltimaVersaoNaoCriaNada) {
+    history.save("letra", "the city sleeps", "primeira versão");
+
+    const std::optional<Version> restaurada = history.restore("letra", 1);
+
+    EXPECT_FALSE(restaurada.has_value());
+}
