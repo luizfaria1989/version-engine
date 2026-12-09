@@ -5,6 +5,7 @@
 namespace estrutura::adaptadores {
     FolderVersionStore::FolderVersionStore(const std::filesystem::path &root)
         : root(root) {
+        std::filesystem::create_directories(root);
     }
 
     void FolderVersionStore::append(const std::string &document, const nucleo::Version &version) {
