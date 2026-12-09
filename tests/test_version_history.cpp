@@ -159,3 +159,18 @@ TEST_F(VersionHistoryTest, RestaurarAUltimaVersaoNaoCriaNada) {
 
     EXPECT_FALSE(restaurada.has_value());
 }
+
+TEST_F(VersionHistoryTest, DoisDocumentosNaoSeMisturam) {
+    history.save("verso", "the city sleeps", "primeira versão do verso");
+
+    history.save("verso", "the city never sleeps", "segunda versão do verso");
+
+    const std::optional<Version> refrao = history.save("refrao", "the city always sleeps", "primeira versão do refrao");
+
+    ASSERT_TRUE(refrao.has_value());
+
+    EXPECT_EQ(refrao->number, 1);
+
+    EXPECT_THAT(history.versions("verso"), ElementsAre(Field(&Version::number, 1), Field(&Version::number, 2)));
+    EXPECT_THAT(history.versions("refrao"), ElementsAre(Field(&Version::number, 1)));
+}
