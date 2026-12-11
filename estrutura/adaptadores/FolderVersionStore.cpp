@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <stdexcept>
 
 namespace estrutura::adaptadores {
     namespace {
@@ -22,6 +23,15 @@ namespace estrutura::adaptadores {
             buffer << file.rdbuf();
             return buffer.str();
         }
+
+        void requireValidName(const std::string &document) {
+            const bool invalid = document.empty() || document == "." || document == ".."
+                                 || document.find('/') != std::string::npos
+                                 || document.find('\\') != std::string::npos;
+            if (invalid) {
+                throw std::invalid_argument("nome de documento inválido: \"" + document + "\"");
+            }
+        }
     } // namespace
 
     FolderVersionStore::FolderVersionStore(const std::filesystem::path &root)
@@ -30,6 +40,8 @@ namespace estrutura::adaptadores {
     }
 
     void FolderVersionStore::append(const std::string &document, const nucleo::Version &version) {
+        requireValidName(document);
+
         const std::filesystem::path folder = root / document;
         std::filesystem::create_directories(folder);
 
@@ -43,6 +55,8 @@ namespace estrutura::adaptadores {
     }
 
     std::vector<nucleo::Version> FolderVersionStore::versions(const std::string &document) const {
+        requireValidName(document);
+
         const std::filesystem::path folder = root / document;
         if (!std::filesystem::exists(folder)) {
             return {};
