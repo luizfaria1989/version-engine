@@ -3,6 +3,7 @@
 #include <system_error>
 #include <vector>
 #include <algorithm>
+#include <fstream>
 
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
@@ -123,6 +124,20 @@ TEST_F(FolderVersionStoreTest, VersoesSaemEmOrdemDeNumero) {
     }
 
     EXPECT_THAT(numeros, ElementsAre(1, 2, 3, 7, 10, 12));
+}
+
+TEST_F(FolderVersionStoreTest, DocumentosSaemEmOrdemAlfabetica) {
+    FolderVersionStore store{root};
+
+    store.append("verso", versao(1, "the city sleeps"));
+
+    store.append("refrao", versao(1, "the city sleeps"));
+
+    store.append("ponte", versao(1, "the city sleeps"));
+
+    std::ofstream(root / ".DS_Store");
+
+    EXPECT_THAT(store.documents(), ElementsAre("ponte", "refrao", "verso"));
 }
 
 TEST_P(TextoIdenticoTest, VoltaByteAByte) {
