@@ -36,9 +36,9 @@ protected:
 
     static auto ehVersao(const int numero, const std::string &texto) {
         return AllOf(Field("number", &Version::number, numero),
-            Field("message", &Version::message, mensagemDeExemplo),
-            Field("createdAt", &Version::createdAt, dataDeExemplo),
-            Field("text", &Version::text, texto));
+                     Field("message", &Version::message, mensagemDeExemplo),
+                     Field("createdAt", &Version::createdAt, dataDeExemplo),
+                     Field("text", &Version::text, texto));
     }
 
     void SetUp() override {
@@ -64,6 +64,9 @@ private:
 
 class TextoIdenticoTest : public FolderVersionStoreTest,
                           public testing::WithParamInterface<std::string> {
+};
+
+class NomeInvalidoTest : public FolderVersionStoreTest, public testing::WithParamInterface<std::string> {
 };
 
 
@@ -113,13 +116,13 @@ TEST_F(FolderVersionStoreTest, ArmazenamentoNovoEnxergaVersoesAntigas) {
 TEST_F(FolderVersionStoreTest, VersoesSaemEmOrdemDeNumero) {
     FolderVersionStore store{root};
 
-    for (const int numero : {7, 3, 12, 1, 10, 2}) {
+    for (const int numero: {7, 3, 12, 1, 10, 2}) {
         store.append("letra", versao(numero, "the city sleeps"));
     }
 
     std::vector<int> numeros;
 
-    for (const Version &lida : store.versions("letra")) {
+    for (const Version &lida: store.versions("letra")) {
         numeros.push_back(lida.number);
     }
 
@@ -140,6 +143,15 @@ TEST_F(FolderVersionStoreTest, DocumentosSaemEmOrdemAlfabetica) {
     EXPECT_THAT(store.documents(), ElementsAre("ponte", "refrao", "verso"));
 }
 
+TEST_F(FolderVersionStoreTest, NomeComAcentoEEspacoFunciona) {
+    FolderVersionStore store{root};
+
+    store.append("meu refrão", versao(1, "the city sleeps"));
+
+    EXPECT_THAT(store.versions("meu refrão"), ElementsAre(ehVersao(1, "the city sleeps")));
+    EXPECT_THAT(store.documents(), ElementsAre("meu refrão"));
+}
+
 TEST_P(TextoIdenticoTest, VoltaByteAByte) {
     FolderVersionStore store{root};
 
@@ -151,6 +163,16 @@ TEST_P(TextoIdenticoTest, VoltaByteAByte) {
     EXPECT_EQ(lidas[0].text, GetParam());
 }
 
+TEST_P(NomeInvalidoTest, NomeInvalidoLancaErro) {
+    FolderVersionStore store{root};
+
+    EXPECT_THROW(store.append(GetParam(), versao(1, "the city sleeps")), std::invalid_argument);
+
+    EXPECT_THROW(static_cast<void>(store.versions(GetParam())), std::invalid_argument);
+}
+
 INSTANTIATE_TEST_SUITE_P(Textos, TextoIdenticoTest,
                          testing::Values("sem quebra no fim", "com quebra no fim\n", "",
                              "coração, ação e pão\n", "linha do windows\r\n"));
+
+INSTANTIATE_TEST_SUITE_P(Nomes, NomeInvalidoTest, testing::Values("", ".", "..", "../fora", "a/b", "a\\b"));
