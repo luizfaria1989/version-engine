@@ -33,6 +33,13 @@ protected:
         return nova;
     }
 
+    static auto ehVersao(const int numero, const std::string &texto) {
+        return AllOf(Field("number", &Version::number, numero),
+            Field("message", &Version::message, mensagemDeExemplo),
+            Field("createdAt", &Version::createdAt, dataDeExemplo),
+            Field("text", &Version::text, texto));
+    }
+
     void SetUp() override {
         apagarPasta();
     }
@@ -77,23 +84,16 @@ TEST_F(FolderVersionStoreTest, GravaELeDeVolta) {
     FolderVersionStore store{root};
     store.append("letra", versao(1, "the city sleeps"));
 
-    EXPECT_THAT(store.versions("letra"),
-                ElementsAre(AllOf(Field(&Version::number, 1),
-                    Field(&Version::message, mensagemDeExemplo),
-                    Field(&Version::createdAt, dataDeExemplo),
-                    Field(&Version::text, "the city sleeps"))));
+    EXPECT_THAT(store.versions("letra"), ElementsAre(ehVersao(1, "the city sleeps")));
 }
 
 TEST_F(FolderVersionStoreTest, MensagemComQuebraDeLinhaVoltaInteira) {
-    Version versao;
-    versao.number = 1;
-    versao.message = "troquei o refrão\ne o segundo verso";
-    versao.createdAt = "2026-12-09 14:14";
-    versao.text = "the city sleeps";
-
     FolderVersionStore store{root};
 
-    store.append("letra", versao);
+    Version comQuebra = versao(1, "the city sleeps");
+    comQuebra.message = "troquei o refrão\ne o segundo verso";
+
+    store.append("letra", comQuebra);
 
     EXPECT_THAT(store.versions("letra"), ElementsAre(Field(&Version::message, "troquei o refrão\ne o segundo verso")));
 }
@@ -106,11 +106,7 @@ TEST_F(FolderVersionStoreTest, ArmazenamentoNovoEnxergaVersoesAntigas) {
 
     const FolderVersionStore reaberto{root};
 
-    EXPECT_THAT(reaberto.versions("letra"),
-                ElementsAre(AllOf(Field(&Version::number, 1),
-                    Field(&Version::message, mensagemDeExemplo),
-                    Field(&Version::createdAt, dataDeExemplo),
-                    Field(&Version::text, "the city sleeps"))));
+    EXPECT_THAT(reaberto.versions("letra"), ElementsAre(ehVersao(1, "the city sleeps")));
 }
 
 TEST_P(TextoIdenticoTest, VoltaByteAByte) {
