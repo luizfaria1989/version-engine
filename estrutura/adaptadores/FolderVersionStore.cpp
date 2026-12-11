@@ -8,8 +8,6 @@
 #include <vector>
 #include <algorithm>
 
-#include "estrutura/NotImplemented.hpp"
-
 namespace estrutura::adaptadores {
     namespace {
         std::string fileStem(const int number) {
@@ -77,12 +75,25 @@ namespace estrutura::adaptadores {
             found.push_back(version);
         }
 
-        std::sort(found.begin(), found.end(), [](const nucleo::Version &a, const nucleo::Version &b) { return a.number < b.number; });
+        std::sort(found.begin(), found.end(), [](const nucleo::Version &a, const nucleo::Version &b) {
+            return a.number < b.number;
+        });
 
         return found;
     }
 
     std::vector<std::string> FolderVersionStore::documents() const {
-        notImplemented("FolderVersionStore::documents");
+        std::vector<std::string> names;
+
+        for (const auto &entry: std::filesystem::directory_iterator(root)) {
+            if (!entry.is_directory()) {
+                continue;
+            }
+            names.push_back(entry.path().filename().string());
+        }
+
+        std::sort(names.begin(), names.end());
+
+        return names;
     }
 } // namespace estrutura::adaptadores
