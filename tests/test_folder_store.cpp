@@ -109,6 +109,22 @@ TEST_F(FolderVersionStoreTest, ArmazenamentoNovoEnxergaVersoesAntigas) {
     EXPECT_THAT(reaberto.versions("letra"), ElementsAre(ehVersao(1, "the city sleeps")));
 }
 
+TEST_F(FolderVersionStoreTest, VersoesSaemEmOrdemDeNumero) {
+    FolderVersionStore store{root};
+
+    for (const int numero : {7, 3, 12, 1, 10, 2}) {
+        store.append("letra", versao(numero, "the city sleeps"));
+    }
+
+    std::vector<int> numeros;
+
+    for (const Version &lida : store.versions("letra")) {
+        numeros.push_back(lida.number);
+    }
+
+    EXPECT_THAT(numeros, ElementsAre(1, 2, 3, 7, 10, 12));
+}
+
 TEST_P(TextoIdenticoTest, VoltaByteAByte) {
     FolderVersionStore store{root};
 
