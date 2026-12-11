@@ -6,6 +6,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <algorithm>
 
 #include "estrutura/NotImplemented.hpp"
 
@@ -75,6 +76,9 @@ namespace estrutura::adaptadores {
 
             found.push_back(version);
         }
+
+        std::sort(found.begin(), found.end(), [](const nucleo::Version &a, const nucleo::Version &b) { return a.number < b.number; });
+
         return found;
     }
 
