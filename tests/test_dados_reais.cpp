@@ -3,6 +3,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include <algorithm>
 
 #include <gtest/gtest.h>
 
@@ -35,14 +36,27 @@ protected:
 TEST_F(DadosReaisTest, Rascunho1Contra2TemAsMudancasEsperadas) {
     const TextDiff diff = compararExemplos("rascunho-1.txt", "rascunho-2.txt");
 
-    ASSERT_EQ(diff.lines.size(), 15u);
+    ASSERT_EQ(diff.lines.size(), 14u);
     EXPECT_EQ(diff.count(EditKind::Kept), 10);
-    EXPECT_EQ(diff.count(EditKind::Changed), 1);
-    EXPECT_EQ(diff.count(EditKind::Added), 2);
-    EXPECT_EQ(diff.count(EditKind::Removed), 2);
+    EXPECT_EQ(diff.count(EditKind::Changed), 2);
+    EXPECT_EQ(diff.count(EditKind::Added), 1);
+    EXPECT_EQ(diff.count(EditKind::Removed), 1);
 
     EXPECT_EQ(diff.lines[3].kind, EditKind::Added);
     EXPECT_EQ(diff.lines[3].afterText, "until the morning finds me here");
+}
+
+TEST_F(DadosReaisTest, Rascunho1Contra2PareiaOVersoReescrito) {
+    const TextDiff diff = compararExemplos("rascunho-1.txt", "rascunho-2.txt");
+    ASSERT_EQ(diff.lines.size(), 14u);
+
+    EXPECT_EQ(diff.lines[9].kind, EditKind::Removed);
+    EXPECT_EQ(diff.lines[9].beforeText, "the river keeps its secrets down");
+
+    const LineEdit &linha = diff.lines[10];
+    EXPECT_EQ(linha.kind, EditKind::Changed);
+    EXPECT_EQ(linha.beforeText, "I hold the night like borrowed time");
+    EXPECT_EQ(linha.afterText, "I hold the night like a borrowed coat");
 }
 
 TEST_F(DadosReaisTest, Rascunho1Contra2MostraOneVirandoTwo) {
@@ -160,4 +174,16 @@ TEST_F(DadosReaisTest, ArquivoGrandeComPoucasMudancas) {
     EXPECT_EQ(oraculo::beforeSide(diff), antes);
     EXPECT_EQ(oraculo::afterSide(diff), depois);
     EXPECT_TRUE(oraculo::indicesAreConsecutive(diff));
+}
+
+TEST_F(DadosReaisTest, ReiLearPareiaAEntradaDeKentMesmoComAsLinhasAMaisDoFolio) {
+    const TextDiff diff = compararExemplos("rei-lear/cena-1-1-quarto-1608.txt",
+                                           "rei-lear/cena-1-1-folio-1623.txt");
+
+    const auto entrada = std::find_if(diff.lines.begin(), diff.lines.end(), [](const LineEdit &linha) {
+        return linha.beforeText == "Enter Kent, Gloster, and Bastard.";
+    });
+    ASSERT_NE(entrada, diff.lines.end());
+    EXPECT_EQ(entrada->kind, EditKind::Changed);
+    EXPECT_EQ(entrada->afterText, "Enter Kent, Gloucester, and Edmond.");
 }

@@ -45,6 +45,18 @@ namespace estrutura::nucleo {
             });
         }
 
+        bool canPair(const std::vector<WordEdit> &words) {
+            return areSimilar(words) && hasChangedWord(words);
+        }
+
+        void flushUnpaired(std::vector<LineEdit> &pendingRemoved, std::vector<LineEdit> &pendingAdded,
+                           std::vector<LineEdit> &output) {
+            output.insert(output.end(), pendingRemoved.begin(), pendingRemoved.end());
+            output.insert(output.end(), pendingAdded.begin(), pendingAdded.end());
+            pendingRemoved.clear();
+            pendingAdded.clear();
+        }
+
     } // namespace
 
     DiffAssembler::DiffAssembler(const alinhamento::IAligner &aligner)
@@ -94,30 +106,48 @@ namespace estrutura::nucleo {
         return result;
     }
 
-    void DiffAssembler::closeBlock(std::vector<LineEdit> &removed, std::vector<LineEdit> &added,
-                                   std::vector<LineEdit> &output) const {
-        const std::size_t pairCount = std::max(removed.size(), added.size());
+    LinePairingProblem DiffAssembler::pairingFor(const std::vector<LineEdit> &removed, const std::vector<LineEdit> &added) const {
+        const int removedCount = static_cast<int>(removed.size());
+        const int addedCount = static_cast<int>(added.size());
 
-        for (std::size_t position = 0; position < pairCount; position++) {
-            const bool hasRemoved = position < removed.size();
-            const bool hasAdded = position < added.size();
-
-            if (hasRemoved && hasAdded) {
-                const std::vector<WordEdit> words = wordEdits(removed[position].beforeText,
-                                                              added[position].afterText);
-
-                if (areSimilar(words) && hasChangedWord(words)) {
-                    output.push_back(changedLine(removed[position], added[position], words));
-                    continue;
+        LinePairingProblem pairing(removedCount, addedCount);
+        for (int removedIndex = 0; removedIndex < removedCount; removedIndex++) {
+            for (int addedIndex = 0; addedIndex < addedCount; addedIndex++) {
+                if (canPair(wordEdits(removed[removedIndex].beforeText, added[addedIndex].afterText))) {
+                    pairing.markPairable(removedIndex, addedIndex);
                 }
             }
-            if (hasRemoved) {
-                output.push_back(removed[position]);
-            }
-            if (hasAdded) {
-                output.push_back(added[position]);
+        }
+        return pairing;
+    }
+
+    void DiffAssembler::closeBlock(std::vector<LineEdit> &removed, std::vector<LineEdit> &added,
+                                   std::vector<LineEdit> &output) const {
+        if (removed.empty() || added.empty()) {
+            flushUnpaired(removed, added, output);
+            return;
+        }
+
+        const LinePairingProblem pairing = pairingFor(removed, added);
+
+        std::vector<LineEdit> pendingRemoved;
+        std::vector<LineEdit> pendingAdded;
+
+        for (const alinhamento::AlignmentColumn &column: aligner.align(pairing).columns) {
+            if (column.xIndex.has_value() && column.yIndex.has_value()) {
+                const LineEdit &before = removed[*column.xIndex];
+                const LineEdit &after = added[*column.yIndex];
+
+                flushUnpaired(pendingRemoved, pendingAdded, output);
+                output.push_back(changedLine(before, after, wordEdits(before.beforeText, after.afterText)));
+            } else if (column.xIndex.has_value()) {
+                pendingRemoved.push_back(removed[*column.xIndex]);
+            } else {
+                pendingAdded.push_back(added[*column.yIndex]);
             }
         }
+        flushUnpaired(pendingRemoved, pendingAdded, output);
+
         removed.clear();
         added.clear();
     }

@@ -32,6 +32,7 @@ add_library(version_core STATIC
         estrutura/alinhamento/SubProblem.cpp
         estrutura/nucleo/PatienceDiffer.cpp
         estrutura/nucleo/VersionHistory.cpp
+        estrutura/nucleo/LinePairingProblem.cpp
 )
 
 target_include_directories(version_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
