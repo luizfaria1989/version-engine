@@ -21,6 +21,17 @@ using testing::AllOf;
 class FolderVersionStoreTest : public testing::Test {
 protected:
     const std::filesystem::path root = pastaDoTeste();
+    static constexpr const char *mensagemDeExemplo = "primeira versão";
+    static constexpr const char *dataDeExemplo = "2026-12-09 14:14";
+
+    static Version versao(const int numero, const std::string &texto) {
+        Version nova;
+        nova.number = numero;
+        nova.message = mensagemDeExemplo;
+        nova.createdAt = dataDeExemplo;
+        nova.text = texto;
+        return nova;
+    }
 
     void SetUp() override {
         apagarPasta();
@@ -63,21 +74,13 @@ TEST_F(FolderVersionStoreTest, DocumentoDesconhecidoNaoTemVersoes) {
 }
 
 TEST_F(FolderVersionStoreTest, GravaELeDeVolta) {
-    Version versao;
-    versao.number = 1;
-    versao.message = "primeira versão";
-    versao.createdAt = "2026-12-09 14:14";
-    versao.text = "the city sleeps";
-
     FolderVersionStore store{root};
-
-    store.append("letra", versao);
+    store.append("letra", versao(1, "the city sleeps"));
 
     EXPECT_THAT(store.versions("letra"),
                 ElementsAre(AllOf(Field(&Version::number, 1),
-                    Field(&Version::message, "primeira versão"),
-                    Field(&
-                    Version::createdAt, "2026-12-09 14:14"),
+                    Field(&Version::message, mensagemDeExemplo),
+                    Field(&Version::createdAt, dataDeExemplo),
                     Field(&Version::text, "the city sleeps"))));
 }
 
@@ -92,40 +95,28 @@ TEST_F(FolderVersionStoreTest, MensagemComQuebraDeLinhaVoltaInteira) {
 
     store.append("letra", versao);
 
-    ElementsAre(Field(&Version::message, "troquei o refrão\ne o segundo verso"));
+    EXPECT_THAT(store.versions("letra"), ElementsAre(Field(&Version::message, "troquei o refrão\ne o segundo verso")));
 }
 
 TEST_F(FolderVersionStoreTest, ArmazenamentoNovoEnxergaVersoesAntigas) {
-    Version versao;
-    versao.number = 1;
-    versao.message = "primeira versão";
-    versao.createdAt = "2026-12-09 14:14";
-    versao.text = "the city sleeps";
+    {
+        FolderVersionStore store{root};
+        store.append("letra", versao(1, "the city sleeps"));
+    }
 
-    FolderVersionStore store{root};
+    const FolderVersionStore reaberto{root};
 
-    store.append("letra", versao);
-
-    FolderVersionStore secondStore{root};
-
-    EXPECT_THAT(secondStore.versions("letra"),
-            ElementsAre(AllOf(Field(&Version::number, 1),
-                Field(&Version::message, "primeira versão"),
-                Field(&
-                Version::createdAt, "2026-12-09 14:14"),
-                Field(&Version::text, "the city sleeps"))));
+    EXPECT_THAT(reaberto.versions("letra"),
+                ElementsAre(AllOf(Field(&Version::number, 1),
+                    Field(&Version::message, mensagemDeExemplo),
+                    Field(&Version::createdAt, dataDeExemplo),
+                    Field(&Version::text, "the city sleeps"))));
 }
 
 TEST_P(TextoIdenticoTest, VoltaByteAByte) {
-    Version versao;
-    versao.number = 1;
-    versao.message = "primeira versao";
-    versao.createdAt = "2026-12-09 14:14";
-    versao.text = GetParam();
-
     FolderVersionStore store{root};
 
-    store.append("letra", versao);
+    store.append("letra", versao(1, GetParam()));
 
     const std::vector<Version> lidas = store.versions("letra");
 
