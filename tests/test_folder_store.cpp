@@ -81,6 +81,20 @@ TEST_F(FolderVersionStoreTest, GravaELeDeVolta) {
                     Field(&Version::text, "the city sleeps"))));
 }
 
+TEST_F(FolderVersionStoreTest, MensagemComQuebraDeLinhaVoltaInteira) {
+    Version versao;
+    versao.number = 1;
+    versao.message = "troquei o refrão\ne o segundo verso";
+    versao.createdAt = "2026-12-09 14:14";
+    versao.text = "the city sleeps";
+
+    FolderVersionStore store{root};
+
+    store.append("letra", versao);
+
+    ElementsAre(Field(&Version::message, "troquei o refrão\ne o segundo verso"));
+}
+
 TEST_P(TextoIdenticoTest, VoltaByteAByte) {
     Version versao;
     versao.number = 1;
