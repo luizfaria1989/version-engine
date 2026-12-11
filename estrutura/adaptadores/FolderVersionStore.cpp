@@ -63,7 +63,15 @@ namespace estrutura::adaptadores {
             version.number = std::stoi(entry.path().stem().string());
             version.text = readWholeFile(entry.path());
             std::getline(metaFile, version.createdAt);
-            std::getline(metaFile, version.message);
+
+            std::ostringstream rest;
+            rest << metaFile.rdbuf();
+
+            version.message = rest.str();
+
+            if (!version.message.empty() && version.message.back() == '\n') {
+                version.message.pop_back();
+            }
 
             found.push_back(version);
         }
