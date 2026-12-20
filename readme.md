@@ -1,21 +1,24 @@
-# G58_Programacao_Dinamica_PA_26.2
+# Version Engine: versionador de arquivos
 
-**Número da Lista**: 58<br>
-**Conteúdo da Disciplina**: Programação Dinâmica<br>
-**Nome da aplicação**: Versionador de arquivos<br>
+Diff de texto por linha e por palavra construído sobre o **alinhamento de Needleman–Wunsch**, com **programação dinâmica**.
 
-## Alunos
-
-| Matrícula | Aluno |
-| -- | -- |
-| 231011696 | Luiz Guilherme Morais da Costa Faria |
-
-## Apresentação
-
-[https://youtu.be/KjX7iqbzbxY](https://youtu.be/KjX7iqbzbxY)
+![C++17](https://img.shields.io/badge/C%2B%2B17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
+![CMake](https://img.shields.io/badge/CMake-064F8C?style=for-the-badge&logo=cmake&logoColor=white)
+![GoogleTest](https://img.shields.io/badge/GoogleTest-4285F4?style=for-the-badge&logo=google&logoColor=white)
+![GoogleMock](https://img.shields.io/badge/GoogleMock-34A853?style=for-the-badge&logo=google&logoColor=white)
+![Python (gráficos)](https://img.shields.io/badge/Python_%28gr%C3%A1ficos%29-3776AB?style=for-the-badge&logo=python&logoColor=white)
+[![Apresentação](https://img.shields.io/badge/Apresenta%C3%A7%C3%A3o-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/KjX7iqbzbxY)
 
 ## Sobre
 
+O programa compara duas versões de um arquivo de texto e mostra o que mudou, no estilo do `git diff --word-diff`: primeiro por linha (mantidas, apagadas e adicionadas) e, dentro das linhas trocadas, por palavra. No terminal, a saída é colorida como a do git.
+
+O centro do trabalho é o alinhamento de sequências de **Needleman–Wunsch**, resolvido por programação dinâmica em Θ(mn). O mesmo alinhador resolve os dois níveis do diff, e só os custos mudam:
+
+- nas linhas, o alinhamento de custo mínimo é a maior subsequência comum (LCS), como no `diff` do Unix;
+- nas palavras, é a distância de edição de Levenshtein, contada em palavras.
+
+Nos experimentos, a tabela resolve com 12 elementos de cada lado em 1,8 µs o que a recursão de força bruta leva 2,5 s e 705 milhões de chamadas para resolver, e o tempo por célula fica constante em torno de 6 ns enquanto a tabela cresce 255 vezes. Como caso real, o programa compara duas edições do século XVII de *Rei Lear* e *Othello*: o diff da peça inteira de *Othello* sai em 0,07 s.
 
 ## Instalação
 
@@ -605,4 +608,13 @@ Os métodos que ainda não foram implementados. Quase todos existem como esquele
 
 As interfaces dos extras (`IVersionHistory`, `IVersionStore` e `IClock`) e a struct `Version` já estão completas, mas o programa ainda não as usa: só o esqueleto dos extras e os mocks dos testes (`tests/Mocks.hpp`). O pareamento pelo alinhador, a versão com memória e o merge de três vias não têm esqueleto: estão só no plano.
 
+## Contexto acadêmico
 
+Trabalho individual da disciplina **Projeto de Algoritmos** (FCTE/UnB, 2026.2), no conteúdo de **Programação Dinâmica** (lista 58). O desenvolvimento aconteceu no repositório [`projeto-de-algoritmos-2026/G58_Programacao_Dinamica_PA_26.2`](https://github.com/projeto-de-algoritmos-2026/G58_Programacao_Dinamica_PA_26.2), da organização da disciplina; este repositório guarda uma cópia com o histórico completo de commits.
+
+**Autor**: Luiz Guilherme Morais da Costa Faria<br>
+**Apresentação em vídeo**: [https://youtu.be/KjX7iqbzbxY](https://youtu.be/KjX7iqbzbxY)
+
+## Licença
+
+O código deste projeto está sob a [licença MIT](LICENSE). Os arquivos de terceiros incluídos no repositório seguem as próprias licenças, indicadas neste README.
