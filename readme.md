@@ -2,12 +2,21 @@
 
 Diff de texto por linha e por palavra construído sobre o **alinhamento de Needleman–Wunsch**, com **programação dinâmica**.
 
+[![Build](https://img.shields.io/github/actions/workflow/status/luizfaria1989/version-engine/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build)](https://github.com/luizfaria1989/version-engine/actions/workflows/ci.yml)
 ![C++17](https://img.shields.io/badge/C%2B%2B17-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)
 ![CMake](https://img.shields.io/badge/CMake-064F8C?style=for-the-badge&logo=cmake&logoColor=white)
 ![GoogleTest](https://img.shields.io/badge/GoogleTest-4285F4?style=for-the-badge&logo=google&logoColor=white)
 ![GoogleMock](https://img.shields.io/badge/GoogleMock-34A853?style=for-the-badge&logo=google&logoColor=white)
 ![Python (gráficos)](https://img.shields.io/badge/Python_%28gr%C3%A1ficos%29-3776AB?style=for-the-badge&logo=python&logoColor=white)
 [![Apresentação](https://img.shields.io/badge/Apresenta%C3%A7%C3%A3o-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/KjX7iqbzbxY)
+
+## Destaques
+
+- **Mais de 1 milhão de vezes mais rápido que a força bruta:** com 12 elementos de cada lado, a recursão faz 705 milhões de chamadas e leva 2,5 s; a tabela resolve em 1,8 µs.
+- **Θ(mn) medido:** o tempo por célula fica entre 5,9 e 6,6 ns enquanto a tabela cresce 255 vezes.
+- **Um alinhador, dois problemas:** trocando só os custos, o mesmo Needleman–Wunsch calcula a maior subsequência comum entre linhas e a distância de edição entre palavras.
+- **Caso real:** o diff da peça inteira de *Othello*, entre duas edições do século XVII, sai em 0,07 s.
+- **Desenvolvido com TDD**, com GoogleTest e GoogleMock, e testes rodados no CI em Linux e macOS e com AddressSanitizer e UBSan.
 
 ## Sobre
 
