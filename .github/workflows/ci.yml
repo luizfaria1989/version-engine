@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configurar
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -31,7 +31,7 @@ jobs:
     name: AddressSanitizer + UBSan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Configurar
         run: >
